@@ -1,0 +1,36 @@
+services:
+  nginx-proxy-manager:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    expose:
+      - "80:80"
+      - "81:81"
+    volumes:
+      - ./data/npm/data:/data
+      - ./data/npm/letsencrypt:/etc/letsencrypt
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
+    networks:
+      - nginx_network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: unless-stopped
+    expose:
+      - "9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data/portainer:/data
+    networks:
+      - nginx_network
+
+networks:
+  nginx_network:
+    external: true
