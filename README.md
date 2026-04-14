@@ -6,7 +6,7 @@ This project goes beyond a typical homelab setup. It demonstrates deliberate inf
 
 ---
 
-## 📐 Architecture Overview
+## Architecture Overview
 
 ### High-Level Traffic Flow
 
@@ -319,7 +319,7 @@ Gluetun explicitly disables DNS-over-TLS (`DOT=off`) to prevent the tunnel's DNS
 
 ---
 
-## 📊 Monitoring *(Planned)*
+## Monitoring *(Planned)*
 
 A monitoring stack is planned for a future iteration. Intended design:
 
@@ -343,7 +343,7 @@ Targets:
 
 ---
 
-## 🔭 Future Improvements
+## Future Improvements
 
 | Area                      | Improvement                                                         | Rationale                                                                     |
 | ------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
