@@ -37,10 +37,6 @@
 !/services/boot-selector/main.go
 !/services/boot-selector/wol.go
 
-!/scripts/
-/scripts/*
-!/scripts/homelab-freeflix.service
-
 !/docs/
 /docs/*
 !/docs/rollback-checkpoint-2.md

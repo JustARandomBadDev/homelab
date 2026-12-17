@@ -34,7 +34,6 @@ flowchart LR
 ├── freeflix/        # Compose, env example, mounted media at data/
 ├── bookorbit/       # Compose and env example
 ├── services/        # Compose, env example, Boot Selector build source
-├── scripts/         # Freeflix systemd unit
 ├── docs/            # Checkpoint 2 recovery notes
 ├── AGENTS.md
 └── LICENSE
@@ -80,11 +79,10 @@ The three ext4 disks mount at `/mnt/disk1`, `/mnt/disk2` and `/mnt/disk3`. The c
 
 The media containers use one bind of the pool at `/media` to keep hardlinks working. Every Freeflix container also requires a read-only bind of the pool’s `movies` directory. Docker refuses to start the container if the directory is missing. Keep the mount point empty before the pool is mounted.
 
-On a recovered host, install `scripts/homelab-freeflix.service` in `/etc/systemd/system`, reload systemd and enable the unit. It starts Freeflix after the mergerfs mount.
+On this host, systemd mounts the pool as part of the local filesystems before Docker starts. Docker restarts existing Freeflix containers with `restart: unless-stopped`. On a fresh setup or after removing the containers, run Compose once the pool is mounted.
 
 ```sh
 findmnt --mountpoint /opt/homelab/freeflix/data --types fuse.mergerfs
-systemctl status homelab-freeflix.service --no-pager
 docker compose --project-directory /opt/homelab/freeflix ps -a
 ```
 
