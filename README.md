@@ -12,7 +12,7 @@ flowchart LR
     Remote["Admin VPN client"] -->|WireGuard| WG["wg-easy"] --> NPM
     WG --> DNS
     CLI["SSH / Compose CLI"] --> Files["/opt/homelab"]
-    NPM --> Admin["Dockge, Backrest, AdGuard Home, wg-easy and Cockpit"]
+    NPM --> Admin["Dockge, Backrest, Beszel, Uptime Kuma, AdGuard Home, wg-easy and Cockpit"]
     Admin -. Dockge reads .-> Files
     Backrest -->|Encrypted Restic snapshots over SFTP| VPS
     NPM --> Web["Homer, Boot Selector and PufferPanel"]
@@ -26,7 +26,7 @@ flowchart LR
 
 | Stack | Services |
 | --- | --- |
-| `admin` | Nginx Proxy Manager, AdGuard Home, wg-easy, Dockge, Matterbridge and Backrest |
+| `admin` | Nginx Proxy Manager, AdGuard Home, wg-easy, Dockge, Matterbridge, Backrest, Beszel and Uptime Kuma |
 | `freeflix` | Jellyfin, Seerr, Radarr, Sonarr, Prowlarr and qBittorrent through Gluetun |
 | `bookorbit` | BookOrbit and PostgreSQL with pgvector on a private Docker network |
 | `services` | Homer, PufferPanel, Boot Selector and its Wake-on-LAN relay |
@@ -61,13 +61,13 @@ Start an individual stack from its directory with `docker compose up -d --no-bui
 
 ## Network access
 
-Jellyfin, Seerr and BookOrbit are public over HTTPS. The other web services use the LAN or the administrator WireGuard client. Go to `https://dockge.home.le-fur.com` to manage stacks. Use the host CLI for operations that stop Dockge itself. See [Network and access](docs/network.md) for all hostnames, firewall rules and the emergency Nginx tunnel.
+Jellyfin, Seerr and BookOrbit are public over HTTPS. The other web services use the LAN or the administrator WireGuard client. Go to `https://dockge.home.le-fur.com` to manage stacks. Use the host CLI for operations that stop Dockge itself. See [Monitoring](docs/monitoring.md) for the monitoring setup and [Network and access](docs/network.md) for all hostnames, firewall rules and the emergency Nginx tunnel.
 
 ## Persistent data
 
 | Stack | Host paths |
 | --- | --- |
-| `admin` | `admin/data/{npm,dockge,adguardhome,wg-easy,backrest,matterbridge}` |
+| `admin` | `admin/data/{npm,dockge,adguardhome,wg-easy,backrest,matterbridge,beszel,uptime-kuma}` |
 | `freeflix` | `freeflix/config/` with `jellyfin-cache/`, and mergerfs at `freeflix/data/` |
 | `bookorbit` | `bookorbit/data/{books,app,postgres}` |
 | `services` | `services/data/{homer,boot-selector,pufferpanel}`. PufferPanel uses `config/`, `data/` and `logs/` under its directory. |
@@ -103,8 +103,8 @@ Open `https://backrest.home.le-fur.com` from the LAN or the administrator VPN. S
 - [x] Clean up Docker, move Compose to `/opt/homelab`, move the mergerfs mount and replace Portainer with Dockge.
 - [x] Synchronize the configuration and documentation with GitHub.
 - [x] Set up Backrest / Restic and test a restore.
-- [ ] Finish the network checkpoint by distributing LAN DNS on the router and checking external IPv6.
-- [ ] Centralize SSH access through the homelab and WireGuard.
-- [ ] Set up Beszel and Uptime Kuma, then retire Performance Co-Pilot.
+- [x] Configure network, DNS, Nginx, HTTPS and security.
+- [ ] Centralize SSH access through the homelab and WireGuard (postponed).
+- [x] Set up Beszel and Uptime Kuma, then retire Performance Co-Pilot.
 - [ ] Replace Homer with Homepage.
 - [ ] Check security, backups and reproducibility.

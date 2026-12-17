@@ -2,7 +2,7 @@
 
 Backrest runs the `homelab` plan at 03:20 Europe/Paris each day. The repository is `sftp:backup-vps:/srv/backups/homelab-restic` under the dedicated VPS account `homelab-restic`. Retention is 7 daily, 4 weekly and 6 monthly snapshots, with a weekly 10% data check and monthly prune.
 
-The plan covers the live checkout and environment files, system configuration, application data, books, game worlds, certificates and keys, and Backrest configuration. Its pre-backup hook takes online SQLite snapshots and exports BookOrbit with PostgreSQL 18 tools. It also copies AdGuard statistics and leaves temporary login sessions out. If a database export fails, Backrest cancels the backup. Media, downloads, logs, caches and old archives are outside the plan.
+The plan covers the live checkout and environment files, system configuration, application data, books, game worlds, certificates and keys, and Backrest configuration. Its pre-backup hook takes online SQLite snapshots, including Beszel and Uptime Kuma, and exports BookOrbit with PostgreSQL 18 tools. It also copies AdGuard statistics and leaves temporary login sessions out. If a database export fails, Backrest cancels the backup. Media, downloads, logs, caches and old archives are outside the plan.
 
 ## Recover the repository
 
@@ -28,4 +28,4 @@ For an older snapshot, use the restore guide saved in that snapshot. Older snaps
 
 ## Network access after a restore
 
-Restore the Nginx Proxy Manager database and certificates, the AdGuard Home configuration, the wg-easy database, and the matching `/etc` network policy files together. Follow [Network and access](network.md) before opening access from the router.
+Restore the Nginx Proxy Manager database and certificates, the Beszel and Uptime Kuma databases, the AdGuard Home configuration, the wg-easy database, and the matching `/etc` network policy files together. Follow [Network and access](network.md) before opening access from the router.

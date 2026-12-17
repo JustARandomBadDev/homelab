@@ -5,9 +5,9 @@ Nginx Proxy Manager is the only web entry point. It uses the existing DNS-01 Let
 | Access | HTTPS hosts |
 | --- | --- |
 | Public | `jellyfin.home.le-fur.com`, `seerr.home.le-fur.com`, `bookorbit.home.le-fur.com` |
-| Private | `home.le-fur.com`, plus `nginx`, `adguard`, `dockge`, `backrest`, `wireguard`, `cockpit`, `matterbridge`, `boot`, `pufferpanel`, `qbittorrent`, `prowlarr`, `radarr` and `sonarr` under `home.le-fur.com` |
+| Private | `home.le-fur.com`, plus `nginx`, `adguard`, `dockge`, `backrest`, `beszel`, `uptime`, `wireguard`, `cockpit`, `matterbridge`, `boot`, `pufferpanel`, `qbittorrent`, `prowlarr`, `radarr` and `sonarr` under `home.le-fur.com` |
 
-Nginx reaches the web apps over Docker networks. PostgreSQL stays on the BookOrbit private network. Cockpit and Matterbridge use the reverse proxy’s bridge gateway (`172.18.0.1`) on ports `9090` and `8283`. The host firewall lets only the proxy at `172.18.0.4` reach those bridge listeners and blocks direct access to PCP from the network. The existing LAN filter still covers Matter and mDNS.
+Nginx reaches the web apps over Docker networks. PostgreSQL stays on the BookOrbit private network. Cockpit and Matterbridge use the reverse proxy’s bridge gateway (`172.18.0.1`) on ports `9090` and `8283`. The host firewall lets only the proxy at `172.18.0.4` reach those bridge listeners. Performance Co-Pilot has been removed. The existing LAN filter still covers Matter and mDNS.
 
 Matterbridge sends its administrative password in the WebSocket query string. Keep access logging disabled on that proxy host to keep the password out of the access log.
 

@@ -18,6 +18,8 @@ ADGUARD_STATS = Path("opt/homelab/admin/data/adguardhome/work/data/stats.db")
 ADGUARD_SESSIONS = Path("opt/homelab/admin/data/adguardhome/work/data/sessions.db")
 DB_ROOTS = (
     "opt/homelab/admin/data/dockge",
+    "opt/homelab/admin/data/beszel/hub",
+    "opt/homelab/admin/data/uptime-kuma",
     "opt/homelab/admin/data/npm",
     "opt/homelab/admin/data/wg-easy",
     "opt/homelab/admin/data/adguardhome",
@@ -29,6 +31,9 @@ DB_ROOTS = (
 )
 REQUIRED_SQLITE = {
     "opt/homelab/admin/data/dockge/dockge.db",
+    "opt/homelab/admin/data/beszel/hub/data.db",
+    "opt/homelab/admin/data/beszel/hub/auxiliary.db",
+    "opt/homelab/admin/data/uptime-kuma/kuma.db",
     "opt/homelab/admin/data/npm/data/database.sqlite",
     "opt/homelab/admin/data/wg-easy/wg-easy.db",
     "opt/homelab/freeflix/config/jellyfin/data/jellyfin.db",

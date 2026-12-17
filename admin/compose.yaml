@@ -161,6 +161,119 @@ services:
       bind:
         create_host_path: false
     logging: *local-logs
+  beszel:
+    image: henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      APP_URL: https://beszel.home.le-fur.com
+      USER_EMAIL: ${BESZEL_ADMIN_EMAIL:?BESZEL_ADMIN_EMAIL required}
+      USER_PASSWORD: ${BESZEL_ADMIN_PASSWORD:?BESZEL_ADMIN_PASSWORD required}
+    volumes:
+    - type: bind
+      source: ./data/beszel/hub
+      target: /beszel_data
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ./data/beszel/socket
+      target: /beszel_socket
+      bind:
+        create_host_path: false
+    expose:
+    - '8090'
+    networks:
+    - default
+    - nginx_network
+    logging: *local-logs
+  beszel-agent:
+    image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
+    pull_policy: never
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      KEY_FILE: /var/lib/beszel-agent/hub-key
+      DATA_DIR: /var/lib/beszel-agent
+      FILESYSTEM: /rootfs
+      DISK_USAGE_CACHE: 1h
+      DOCKER_IMAGE_CHECK: 'false'
+      PACKAGE_UPDATES_INTERVAL: '0'
+      SENSORS: k10temp_*
+      NICS: enp3s0
+    volumes:
+    - type: bind
+      source: ./data/beszel/agent
+      target: /var/lib/beszel-agent
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ./data/beszel/socket
+      target: /beszel_socket
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /opt/homelab/admin
+      target: /rootfs
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /home
+      target: /extra-filesystems/sda4__Home
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /mnt/disk1
+      target: /extra-filesystems/sdb1__HDD1
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /mnt/disk2
+      target: /extra-filesystems/sdd1__HDD2
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /mnt/disk3
+      target: /extra-filesystems/sdc1__HDD3
+      read_only: true
+      bind:
+        create_host_path: false
+    logging: *local-logs
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.12@sha256:8e4b6bef96417ec98a35dc103c99cc64fc229a01e584e56d95d9004d2003c02a
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      UPTIME_KUMA_DB_TYPE: sqlite
+    # Keep HTTPS probes on the proxy bridge, where its private ACL denies this container.
+    extra_hosts:
+    - beszel.home.le-fur.com:172.18.0.4
+    - uptime.home.le-fur.com:172.18.0.4
+    - jellyfin.home.le-fur.com:172.18.0.4
+    - seerr.home.le-fur.com:172.18.0.4
+    - bookorbit.home.le-fur.com:172.18.0.4
+    volumes:
+    - type: bind
+      source: ./data/uptime-kuma
+      target: /app/data
+      bind:
+        create_host_path: false
+    expose:
+    - '3001'
+    networks:
+    - default
+    - nginx_network
+    logging: *local-logs
   backrest:
     build: ./backrest
     image: admin-backrest:1.15.1

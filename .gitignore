@@ -58,3 +58,4 @@
 /docs/*
 !/docs/restore.md
 !/docs/network.md
+!/docs/monitoring.md
