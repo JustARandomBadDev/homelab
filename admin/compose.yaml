@@ -187,7 +187,7 @@ services:
     - nginx_network
     logging: *local-logs
   beszel-agent:
-    image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
+    image: henrygd/beszel-agent:0.21.2-alpine@sha256:2ea69d4c9a6690d07368d50762cf606281d96b447cdd411855c87ff4027465d9
     pull_policy: never
     restart: unless-stopped
     network_mode: host
@@ -201,6 +201,22 @@ services:
       PACKAGE_UPDATES_INTERVAL: '0'
       SENSORS: k10temp_*
       NICS: enp3s0
+      SMART_DEVICES: /dev/sda:sat,/dev/sdb:sat,/dev/sdc:sat,/dev/sdd:sat
+      SMART_INTERVAL: 1h
+    cap_drop:
+    - ALL
+    cap_add:
+    - SYS_RAWIO
+    - NET_RAW
+    group_add:
+    - "1000"
+    security_opt:
+    - no-new-privileges:true
+    devices:
+    - /dev/sda:/dev/sda:r
+    - /dev/sdb:/dev/sdb:r
+    - /dev/sdc:/dev/sdc:r
+    - /dev/sdd:/dev/sdd:r
     volumes:
     - type: bind
       source: ./data/beszel/agent
