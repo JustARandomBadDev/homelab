@@ -33,10 +33,10 @@ flowchart LR
 
 ```text
 /opt/homelab/
-├── admin/           # Compose, env example, Matterbridge and Backrest build source
-├── freeflix/        # Compose, env example, mounted media at data/
-├── bookorbit/       # Compose and env example
-├── services/        # Compose, env example, Boot Selector build source
+├── admin/           # Compose, build sources and local data/
+├── freeflix/        # Compose, local config/ and media mounted at data/
+├── bookorbit/       # Compose, books and databases under data/
+├── services/        # Compose, Boot Selector source and local data/
 ├── docs/            # Recovery and migration notes
 ├── AGENTS.md
 └── LICENSE
@@ -46,9 +46,9 @@ flowchart LR
 
 1. Use a Linux host with Docker Engine and Compose, systemd, and mergerfs. The current host runs Debian. Compose needs support for `interface_name` and `bind.create_host_path`; Dockge uses the same Compose plugin as the host.
 2. Place the checkout at `/opt/homelab`. Restore each stack’s `.env` from backup, or copy its `.env.example` on a fresh setup and fill in the values locally. Protect the real files with mode `0600`.
-3. Restore the persistent paths below and the external Docker networks `nginx_network`, `freeflix_network` and `wireguard_network`. Restore or create the external volumes named in the Freeflix and Services `.env` files. Keep the existing paths, names and ownership when recovering this host.
+3. Restore the persistent paths below and the external Docker networks `nginx_network`, `freeflix_network` and `wireguard_network`. Create the cache and log bind directories listed below if they are missing. Keep the existing paths, names and ownership when recovering this host.
 4. Load or pull the pinned images before starting. Build the local images from `admin/matterbridge`, `admin/backrest` and `services/boot-selector` using their Compose definitions. Jellyfin uses `/dev/dri` for hardware acceleration on this host.
-5. Check the four Compose files. Start BookOrbit first so its private network is available to Backrest. Start Admin and Services when their mounts are ready. Start Freeflix once the pool is mounted.
+5. Check the four Compose files. Start BookOrbit first so its private network is available to Backrest. Start Nginx Proxy Manager before the other Admin services so it claims its fixed `172.18.0.4` address. Start Services when its mounts are ready and Freeflix once the pool is mounted.
 
 ```sh
 cd /opt/homelab
@@ -67,12 +67,12 @@ Jellyfin, Seerr and BookOrbit are public over HTTPS. The other web services use 
 
 | Stack | Host paths |
 | --- | --- |
-| `admin` | `/opt/admin/data/{npm,wg-easy,dockge,backrest}`, `/opt/admin/adguardhome/{conf,work}`, `/opt/admin/matterbridge/data` |
-| `freeflix` | `/opt/freeflix/config`, the external Jellyfin cache volume, and `/opt/homelab/freeflix/data` |
-| `bookorbit` | `/home/home/bookorbit/{books,data/app,data/postgres}` |
-| `services` | `/opt/services/assets`, `/opt/services/boot-selector/{state,secrets,wol-socket}`, `/opt/services/config/pufferpanel`, `/var/lib/pufferpanel` and the external PufferPanel log volume |
+| `admin` | `admin/data/{npm,dockge,adguardhome,wg-easy,backrest,matterbridge}` |
+| `freeflix` | `freeflix/config/` with `jellyfin-cache/`, and mergerfs at `freeflix/data/` |
+| `bookorbit` | `bookorbit/data/{books,app,postgres}` |
+| `services` | `services/data/{homer,boot-selector,pufferpanel}`. PufferPanel uses `config/`, `data/` and `logs/` under its directory. |
 
-Matterbridge also reads Boot Selector’s token file from `/opt/services/boot-selector/secrets`. Keep secrets, databases, certificates, backup files and media outside Git.
+These paths are relative to `/opt/homelab`. Matterbridge reads Boot Selector’s token from `services/data/boot-selector/secrets`. The PufferPanel Docker root points to the host data directory so game containers can mount their own files. Keep secrets, databases, certificates, backup files and media outside Git.
 
 ## Mount the media pool
 

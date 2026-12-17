@@ -7,6 +7,7 @@
 
 !/admin/
 /admin/*
+/admin/data/
 !/admin/compose.yaml
 !/admin/.env.example
 !/admin/nginx/
@@ -31,16 +32,19 @@
 !/freeflix/
 /freeflix/*
 /freeflix/data/
+/freeflix/config/
 !/freeflix/compose.yaml
 !/freeflix/.env.example
 
 !/bookorbit/
 /bookorbit/*
+/bookorbit/data/
 !/bookorbit/compose.yaml
 !/bookorbit/.env.example
 
 !/services/
 /services/*
+/services/data/
 !/services/compose.yaml
 !/services/.env.example
 !/services/boot-selector/
@@ -52,6 +56,5 @@
 
 !/docs/
 /docs/*
-!/docs/rollback-checkpoint-2.md
 !/docs/restore.md
 !/docs/network.md

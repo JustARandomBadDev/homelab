@@ -43,12 +43,12 @@ services:
         - bookorbit
     volumes:
     - type: bind
-      source: /home/home/bookorbit/books
+      source: ./data/books
       target: /books
       bind:
         create_host_path: false
     - type: bind
-      source: /home/home/bookorbit/data/app
+      source: ./data/app
       target: /data
       bind:
         create_host_path: false
@@ -97,7 +97,7 @@ services:
     - private
     volumes:
     - type: bind
-      source: /home/home/bookorbit/data/postgres
+      source: ./data/postgres
       target: /var/lib/postgresql
       bind:
         create_host_path: false

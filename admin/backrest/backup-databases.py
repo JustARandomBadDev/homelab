@@ -13,30 +13,30 @@ from contextlib import closing
 SOURCE = Path("/source")
 WORK = Path("/state/work")
 DB_SUFFIXES = {".db", ".sqlite", ".sqlite3"}
-SKIP_DIRS = {"cache", "log", "logs", "tmp", "transcodes"}
-ADGUARD_STATS = Path("opt/admin/adguardhome/work/data/stats.db")
-ADGUARD_SESSIONS = Path("opt/admin/adguardhome/work/data/sessions.db")
+SKIP_DIRS = {"cache", "log", "logs", "tmp", "transcodes", "jellyfin-cache", "backups"}
+ADGUARD_STATS = Path("opt/homelab/admin/data/adguardhome/work/data/stats.db")
+ADGUARD_SESSIONS = Path("opt/homelab/admin/data/adguardhome/work/data/sessions.db")
 DB_ROOTS = (
-    "opt/admin/data/dockge",
-    "opt/admin/data/npm",
-    "opt/admin/data/wg-easy",
-    "opt/admin/adguardhome",
-    "opt/admin/matterbridge/data",
-    "opt/freeflix/config",
-    "opt/services/config/pufferpanel",
-    "home/home/bookorbit/data/app",
-    "var/lib/pufferpanel",
+    "opt/homelab/admin/data/dockge",
+    "opt/homelab/admin/data/npm",
+    "opt/homelab/admin/data/wg-easy",
+    "opt/homelab/admin/data/adguardhome",
+    "opt/homelab/admin/data/matterbridge",
+    "opt/homelab/freeflix/config",
+    "opt/homelab/services/data/pufferpanel/config",
+    "opt/homelab/bookorbit/data/app",
+    "opt/homelab/services/data/pufferpanel/data",
 )
 REQUIRED_SQLITE = {
-    "opt/admin/data/dockge/dockge.db",
-    "opt/admin/data/npm/data/database.sqlite",
-    "opt/admin/data/wg-easy/wg-easy.db",
-    "opt/freeflix/config/jellyfin/data/jellyfin.db",
-    "opt/freeflix/config/prowlarr/prowlarr.db",
-    "opt/freeflix/config/radarr/radarr.db",
-    "opt/freeflix/config/seerr/db/db.sqlite3",
-    "opt/freeflix/config/sonarr/sonarr.db",
-    "var/lib/pufferpanel/pufferpanel.db",
+    "opt/homelab/admin/data/dockge/dockge.db",
+    "opt/homelab/admin/data/npm/data/database.sqlite",
+    "opt/homelab/admin/data/wg-easy/wg-easy.db",
+    "opt/homelab/freeflix/config/jellyfin/data/jellyfin.db",
+    "opt/homelab/freeflix/config/prowlarr/prowlarr.db",
+    "opt/homelab/freeflix/config/radarr/radarr.db",
+    "opt/homelab/freeflix/config/seerr/db/db.sqlite3",
+    "opt/homelab/freeflix/config/sonarr/sonarr.db",
+    "opt/homelab/services/data/pufferpanel/data/pufferpanel.db",
 }
 
 

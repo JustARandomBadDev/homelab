@@ -10,7 +10,7 @@ services:
     container_name: homer
     volumes:
     - type: bind
-      source: /opt/services/assets
+      source: ./data/homer
       target: /www/assets
       bind:
         create_host_path: false
@@ -32,12 +32,12 @@ services:
     - '5657'
     volumes:
     - type: bind
-      source: /opt/services/config/pufferpanel/pufferpanel-config
+      source: ./data/pufferpanel/config
       target: /etc/pufferpanel
       bind:
         create_host_path: false
     - type: bind
-      source: /var/lib/pufferpanel
+      source: ./data/pufferpanel/data
       target: /var/lib/pufferpanel
       bind:
         create_host_path: false
@@ -47,7 +47,13 @@ services:
       target: /var/run/docker.sock
       bind:
         create_host_path: false
-    - pufferpanel_logs:/var/log/pufferpanel
+    - type: bind
+      source: ./data/pufferpanel/logs
+      target: /var/log/pufferpanel
+      bind:
+        create_host_path: false
+    environment:
+      PUFFER_DOCKER_ROOT: /opt/homelab/services/data/pufferpanel/data
     restart: on-failure
     networks:
     - nginx_network
@@ -70,13 +76,13 @@ services:
     - no-new-privileges:true
     volumes:
     - type: bind
-      source: /opt/services/boot-selector/wol-socket
+      source: ./data/boot-selector/wol-socket
       target: /run/wol
       read_only: true
       bind:
         create_host_path: false
     - type: bind
-      source: /opt/services/boot-selector/state
+      source: ./data/boot-selector/state
       target: /state
       bind:
         create_host_path: false
@@ -105,7 +111,7 @@ services:
       WOL_BROADCAST: ${WOL_BROADCAST:?WOL_BROADCAST requis}
     volumes:
     - type: bind
-      source: /opt/services/boot-selector/wol-socket
+      source: ./data/boot-selector/wol-socket
       target: /run/wol
       bind:
         create_host_path: false
@@ -116,8 +122,4 @@ networks:
     external: true
 secrets:
   boot_selector_write_token:
-    file: /opt/services/boot-selector/secrets/write_token
-volumes:
-  pufferpanel_logs:
-    external: true
-    name: ${PUFFERPANEL_LOG_VOLUME:?PUFFERPANEL_LOG_VOLUME requis}
+    file: ./data/boot-selector/secrets/write_token

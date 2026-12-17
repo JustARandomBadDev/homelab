@@ -35,12 +35,12 @@ services:
     - ${BOOT_SELECTOR_HOST:?BOOT_SELECTOR_HOST requis}:${LAN_IP:?LAN_IP requis}
     volumes:
     - type: bind
-      source: /opt/admin/matterbridge/data
+      source: ./data/matterbridge
       target: /data
       bind:
         create_host_path: false
     - type: bind
-      source: /opt/services/boot-selector/secrets/write_token
+      source: ../services/data/boot-selector/secrets/write_token
       target: /run/secrets/write_token
       read_only: true
       bind:
@@ -59,12 +59,12 @@ services:
     - nginx_network
     volumes:
     - type: bind
-      source: /opt/admin/adguardhome/conf
+      source: ./data/adguardhome/conf
       target: /opt/adguardhome/conf
       bind:
         create_host_path: false
     - type: bind
-      source: /opt/admin/adguardhome/work
+      source: ./data/adguardhome/work
       target: /opt/adguardhome/work
       bind:
         create_host_path: false
@@ -79,12 +79,12 @@ services:
     - ${LAN_IP:?LAN_IP requis}:443:443/tcp
     volumes:
     - type: bind
-      source: /opt/admin/data/npm/data
+      source: ./data/npm/data
       target: /data
       bind:
         create_host_path: false
     - type: bind
-      source: /opt/admin/data/npm/letsencrypt
+      source: ./data/npm/letsencrypt
       target: /etc/letsencrypt
       bind:
         create_host_path: false
@@ -114,7 +114,7 @@ services:
       DEBUG: ''
     volumes:
     - type: bind
-      source: /opt/admin/data/wg-easy
+      source: ./data/wg-easy
       target: /etc/wireguard
       bind:
         create_host_path: false
@@ -145,7 +145,7 @@ services:
       bind:
         create_host_path: false
     - type: bind
-      source: /opt/admin/data/dockge
+      source: ./data/dockge
       target: /app/data
       bind:
         create_host_path: false
@@ -180,12 +180,12 @@ services:
       TZ: Europe/Paris
     volumes:
     - type: bind
-      source: /opt/admin/data/backrest
+      source: ./data/backrest
       target: /state
       bind:
         create_host_path: false
     - <<: *backup-source
-      source: /opt/admin/data/backrest/ssh
+      source: ./data/backrest/ssh
       target: /root/.ssh
     - <<: *backup-source
       source: /etc
@@ -194,29 +194,11 @@ services:
       source: /opt/homelab
       target: /source/opt/homelab
     - <<: *backup-source
-      source: /opt/admin
-      target: /source/opt/admin
-    - <<: *backup-source
-      source: /opt/freeflix/config
-      target: /source/opt/freeflix/config
-    - <<: *backup-source
-      source: /opt/services
-      target: /source/opt/services
-    - <<: *backup-source
-      source: /home/home/bookorbit/books
-      target: /source/home/home/bookorbit/books
-    - <<: *backup-source
-      source: /home/home/bookorbit/data/app
-      target: /source/home/home/bookorbit/data/app
-    - <<: *backup-source
       source: /home/home/.ssh
       target: /source/home/home/.ssh
     - <<: *backup-source
       source: /home/home/.local/share/homelab-recovery
       target: /source/home/home/.local/share/homelab-recovery
-    - <<: *backup-source
-      source: /var/lib/pufferpanel
-      target: /source/var/lib/pufferpanel
     - type: tmpfs
       target: /source/opt/homelab/freeflix/data
       tmpfs:
