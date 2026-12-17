@@ -95,7 +95,7 @@ docker compose --project-directory /opt/homelab/freeflix ps -a
 
 Backrest sends one encrypted, deduplicated Restic snapshot to the VPS each day at 03:20. The plan keeps 7 daily, 4 weekly and 6 monthly snapshots. It checks part of the repository weekly and prunes monthly. The media pool is excluded and masked inside the container.
 
-Open `https://backrest.home.le-fur.com` from the LAN or the administrator VPN. See [Restore the homelab](docs/restore.md) for the full recovery steps and [checkpoint 2 recovery](docs/rollback-checkpoint-2.md) for the earlier safety copy.
+Open `https://backrest.home.le-fur.com` from the LAN or the administrator VPN. See [Restore the homelab](docs/restore.md) for the full recovery steps.
 
 ## Roadmap
 

@@ -24,8 +24,6 @@ restic -r sftp:backup-vps:/srv/backups/homelab-restic --password-file /path/to/r
 5. Boot only PostgreSQL with an empty data directory. Use a temporary Compose override to set `POSTGRES_USER=recovery_admin` and `POSTGRES_DB=postgres` during initialization. In that server, use `psql -U recovery_admin -d postgres -v ON_ERROR_STOP=1` to apply `state/work/databases/postgresql/globals.sql`. Then use `pg_restore -U recovery_admin -d postgres --create --exit-on-error` with `bookorbit.dump`. Switch back to the normal Compose file and validate BookOrbit against the restored database.
 6. Restore Backrest's configuration and SSH files from `state/config/config.json` and `state/ssh` into `/opt/admin/data/backrest`. Recreate its `config/restic-password` from the workstation copy with mode `0600`. Start the remaining stacks using the [README](../README.md), checking the mergerfs mount before Freeflix.
 
-Keep the checkpoint 2 safety copy until the new backup and recovery checks are complete.
-
 ## Network access after a restore
 
 Restore the Nginx Proxy Manager database and certificates, the AdGuard Home configuration, the wg-easy database, and the matching `/etc` network policy files together. Follow [Network and access](network.md) before opening access from the router.
