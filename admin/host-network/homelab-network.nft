@@ -1,0 +1,14 @@
+destroy table inet homelab_services
+table inet homelab_services {
+  chain input {
+    type filter hook input priority filter; policy accept;
+    iifname "lo" return
+    iifname "br-*" ip saddr 172.18.0.4 ip daddr 172.18.0.1 tcp dport { 8283, 9090 } return
+    tcp dport { 4330, 8283, 9090, 44321, 44322, 44323 } counter drop
+  }
+
+  chain forward {
+    type filter hook forward priority -5; policy accept;
+    iifname "enp3s0" ip saddr != 192.168.1.0/24 ct original ip daddr 192.168.1.100 meta l4proto { tcp, udp } th dport 53 counter drop
+  }
+}

@@ -9,6 +9,13 @@
 /admin/*
 !/admin/compose.yaml
 !/admin/.env.example
+!/admin/nginx/
+/admin/nginx/*
+!/admin/nginx/server_proxy.conf
+!/admin/host-network/
+/admin/host-network/*
+!/admin/host-network/homelab-network.nft
+!/admin/host-network/homelab-network.service
 !/admin/matterbridge/
 /admin/matterbridge/*
 !/admin/matterbridge/.dockerignore
@@ -47,3 +54,4 @@
 /docs/*
 !/docs/rollback-checkpoint-2.md
 !/docs/restore.md
+!/docs/network.md

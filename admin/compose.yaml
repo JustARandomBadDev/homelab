@@ -28,7 +28,9 @@ services:
     - --mdnsinterface
     - enp3s0
     - --bind
-    - 127.0.0.1
+    - 172.18.0.1
+    healthcheck:
+      test: [CMD, mb_health, http://172.18.0.1:8283/health]
     extra_hosts:
     - ${BOOT_SELECTOR_HOST:?BOOT_SELECTOR_HOST requis}:${LAN_IP:?LAN_IP requis}
     volumes:
@@ -52,7 +54,9 @@ services:
     ports:
     - ${LAN_IP:?LAN_IP requis}:53:53/tcp
     - ${LAN_IP:?LAN_IP requis}:53:53/udp
-    - 127.0.0.1:3000:3000/tcp
+    networks:
+    - default
+    - nginx_network
     volumes:
     - type: bind
       source: /opt/admin/adguardhome/conf
@@ -71,9 +75,8 @@ services:
     container_name: nginx-proxy-manager
     restart: unless-stopped
     ports:
-    - 80:80
-    - 81:81
-    - 443:443
+    - ${LAN_IP:?LAN_IP requis}:80:80/tcp
+    - ${LAN_IP:?LAN_IP requis}:443:443/tcp
     volumes:
     - type: bind
       source: /opt/admin/data/npm/data
@@ -89,7 +92,8 @@ services:
     - 1.1.1.1
     - 1.0.0.1
     networks:
-    - nginx_network
+      nginx_network:
+        ipv4_address: 172.18.0.4
     extra_hosts:
     - host.docker.internal:host-gateway
     pull_policy: never
@@ -101,8 +105,11 @@ services:
     networks:
       wireguard_network:
         interface_name: eth0
+        ipv4_address: 172.22.0.2
+        gw_priority: 1
+      nginx_network:
+        interface_name: eth1
     environment:
-      INSECURE: 'true'
       DISABLE_IPV6: 'true'
       DEBUG: ''
     volumes:
@@ -113,7 +120,6 @@ services:
         create_host_path: false
     ports:
     - 51820:51820/udp
-    - 127.0.0.1:51821:51821/tcp
     cap_add:
     - NET_ADMIN
     sysctls:
@@ -127,8 +133,9 @@ services:
     image: louislam/dockge:1.5.0@sha256:335c6368b880ecc203236ed89e6e5232e0d6578e8ef5920e4a502390451502bf
     pull_policy: never
     restart: unless-stopped
-    ports:
-    - 127.0.0.1:5001:5001
+    networks:
+    - default
+    - nginx_network
     environment:
       DOCKGE_STACKS_DIR: /opt/homelab
     volumes:
@@ -159,11 +166,10 @@ services:
     image: admin-backrest:1.15.1
     pull_policy: never
     restart: unless-stopped
-    ports:
-    - 127.0.0.1:${BACKREST_UI_PORT:-9898}:9898
     networks:
     - default
     - bookorbit_backup
+    - nginx_network
     env_file:
     - ../bookorbit/.env
     environment:

@@ -1,17 +1,19 @@
 # Homelab
 
-A Debian server running four Docker Compose stacks from `/opt/homelab`. Docker Compose is the main interface. Dockge reads the same files and is available through an SSH tunnel.
+A Debian server running four Docker Compose stacks from `/opt/homelab`. Docker Compose is the main interface. Dockge reads the same files and is available on the private HTTPS network.
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
-    Client["Web clients"] -->|HTTP and HTTPS| NPM["Nginx Proxy Manager"]
-    LAN["LAN clients"] -->|DNS| DNS["AdGuard Home"]
-    Remote["Remote clients"] -->|WireGuard| WG["wg-easy"] --> LAN
+    Internet["Internet"] -->|Public HTTPS| NPM["Nginx Proxy Manager"]
+    LAN["LAN clients"] -->|Private HTTPS| NPM
+    LAN -->|DNS| DNS["AdGuard Home"]
+    Remote["Admin VPN client"] -->|WireGuard| WG["wg-easy"] --> NPM
+    WG --> DNS
     CLI["SSH / Compose CLI"] --> Files["/opt/homelab"]
-    CLI -->|Local tunnel| Dockge
-    Dockge --> Files
+    NPM --> Admin["Dockge, Backrest, AdGuard Home, wg-easy and Cockpit"]
+    Admin -. Dockge reads .-> Files
     Backrest -->|Encrypted Restic snapshots over SFTP| VPS
     NPM --> Web["Homer, Boot Selector and PufferPanel"]
     NPM --> Media["Jellyfin, Seerr and the media tools"]
@@ -57,7 +59,9 @@ done
 
 Start an individual stack from its directory with `docker compose up -d --no-build --pull never`. Use `docker compose ps` to check its status.
 
-For Dockge, run `ssh -N -L 5001:127.0.0.1:5001 home` from your workstation and open `http://localhost:5001`. Use the host CLI for operations that stop Dockge itself.
+## Network access
+
+Jellyfin, Seerr and BookOrbit are public over HTTPS. The other web services use the LAN or the administrator WireGuard client. Go to `https://dockge.home.le-fur.com` to manage stacks. Use the host CLI for operations that stop Dockge itself. See [Network and access](docs/network.md) for all hostnames, firewall rules and the emergency Nginx tunnel.
 
 ## Persistent data
 
@@ -91,7 +95,7 @@ docker compose --project-directory /opt/homelab/freeflix ps -a
 
 Backrest sends one encrypted, deduplicated Restic snapshot to the VPS each day at 03:20. The plan keeps 7 daily, 4 weekly and 6 monthly snapshots. It checks part of the repository weekly and prunes monthly. The media pool is excluded and masked inside the container.
 
-Run `ssh -N -L 9898:127.0.0.1:9898 home` and open `http://localhost:9898`. See [Restore the homelab](docs/restore.md) for the full recovery steps and [checkpoint 2 recovery](docs/rollback-checkpoint-2.md) for the earlier safety copy.
+Open `https://backrest.home.le-fur.com` from the LAN or the administrator VPN. See [Restore the homelab](docs/restore.md) for the full recovery steps and [checkpoint 2 recovery](docs/rollback-checkpoint-2.md) for the earlier safety copy.
 
 ## Roadmap
 
@@ -99,7 +103,7 @@ Run `ssh -N -L 9898:127.0.0.1:9898 home` and open `http://localhost:9898`. See [
 - [x] Clean up Docker, move Compose to `/opt/homelab`, move the mergerfs mount and replace Portainer with Dockge.
 - [x] Synchronize the configuration and documentation with GitHub.
 - [x] Set up Backrest / Restic and test a restore.
-- [ ] Finish DNS, HTTPS, firewall rules and public/private access.
+- [ ] Finish the network checkpoint by distributing LAN DNS on the router and checking external IPv6.
 - [ ] Centralize SSH access through the homelab and WireGuard.
 - [ ] Set up Beszel and Uptime Kuma, then retire Performance Co-Pilot.
 - [ ] Replace Homer with Homepage.

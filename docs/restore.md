@@ -25,3 +25,7 @@ restic -r sftp:backup-vps:/srv/backups/homelab-restic --password-file /path/to/r
 6. Restore Backrest's configuration and SSH files from `state/config/config.json` and `state/ssh` into `/opt/admin/data/backrest`. Recreate its `config/restic-password` from the workstation copy with mode `0600`. Start the remaining stacks using the [README](../README.md), checking the mergerfs mount before Freeflix.
 
 Keep the checkpoint 2 safety copy until the new backup and recovery checks are complete.
+
+## Network access after a restore
+
+Restore the Nginx Proxy Manager database and certificates, the AdGuard Home configuration, the wg-easy database, and the matching `/etc` network policy files together. Follow [Network and access](network.md) before opening access from the router.

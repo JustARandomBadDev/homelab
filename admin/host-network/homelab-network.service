@@ -1,0 +1,16 @@
+[Unit]
+Description=Homelab network policy and WireGuard return route
+Requires=docker.service
+After=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/homelab-network.nft
+ExecStart=/usr/sbin/ip -4 route replace 10.77.157.0/24 via 172.22.0.2
+ExecStop=-/usr/sbin/ip -4 route del 10.77.157.0/24 via 172.22.0.2
+ExecStop=-/usr/sbin/nft destroy table inet homelab_services
+
+[Install]
+WantedBy=multi-user.target
