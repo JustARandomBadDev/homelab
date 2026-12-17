@@ -1,0 +1,115 @@
+{
+  "version": 7,
+  "instance": "homelab",
+  "repos": [
+    {
+      "id": "offsite",
+      "uri": "sftp:backup-vps:/srv/backups/homelab-restic",
+      "env": [
+        "RESTIC_PASSWORD_FILE=/state/config/restic-password"
+      ],
+      "prunePolicy": {
+        "schedule": {
+          "cron": "30 5 1 * *"
+        },
+        "maxUnusedPercent": 10
+      },
+      "checkPolicy": {
+        "schedule": {
+          "cron": "30 5 * * 0"
+        },
+        "readDataSubsetPercent": 10
+      }
+    }
+  ],
+  "plans": [
+    {
+      "id": "homelab",
+      "repo": "offsite",
+      "paths": [
+        "/source/etc",
+        "/source/opt/homelab",
+        "/source/opt/admin/adguardhome",
+        "/source/opt/admin/matterbridge/data",
+        "/source/opt/admin/data/npm",
+        "/source/opt/admin/data/wg-easy",
+        "/source/opt/admin/data/dockge",
+        "/source/opt/freeflix/config",
+        "/source/opt/services/assets",
+        "/source/opt/services/boot-selector/state",
+        "/source/opt/services/boot-selector/secrets",
+        "/source/opt/services/config/pufferpanel",
+        "/source/home/home/bookorbit/books",
+        "/source/home/home/bookorbit/data/app",
+        "/source/home/home/.ssh",
+        "/source/home/home/.local/share/homelab-recovery",
+        "/source/var/lib/pufferpanel",
+        "/state/config/config.json",
+        "/state/ssh",
+        "/state/work/databases"
+      ],
+      "excludes": [
+        "/source/opt/homelab/freeflix/data",
+        "/source/etc/mtab",
+        "/source/opt/freeflix/config/wireguard",
+        "/source/**/*.db",
+        "/source/**/*.sqlite",
+        "/source/**/*.sqlite3",
+        "*-wal",
+        "*-shm",
+        "*-journal",
+        "log",
+        "logs",
+        "*.log",
+        "*.log.*",
+        "logs.db",
+        "log.db",
+        "querylog.json*",
+        "cache",
+        "transcodes",
+        "tmp",
+        "temp",
+        "wol-socket",
+        "downloads",
+        "movies",
+        "series",
+        "anime",
+        "Backups",
+        "backups",
+        "pufferpanel.db.*.backup"
+      ],
+      "iexcludes": [
+        "*.m2ts",
+        "*.mkv",
+        "*.mp4",
+        "*.m4v",
+        "*.avi",
+        "*.mov",
+        "*.webm",
+        "*.mpeg",
+        "*.mpg"
+      ],
+      "schedule": {
+        "cron": "20 3 * * *"
+      },
+      "retention": {
+        "policyTimeBucketed": {
+          "daily": 7,
+          "weekly": 4,
+          "monthly": 6
+        }
+      },
+      "hooks": [
+        {
+          "conditions": [
+            "CONDITION_SNAPSHOT_START"
+          ],
+          "onError": "ON_ERROR_CANCEL",
+          "actionCommand": {
+            "command": "python3 /usr/local/lib/homelab/backup-databases.py"
+          }
+        }
+      ]
+    }
+  ]
+}

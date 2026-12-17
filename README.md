@@ -12,6 +12,7 @@ flowchart LR
     CLI["SSH / Compose CLI"] --> Files["/opt/homelab"]
     CLI -->|Local tunnel| Dockge
     Dockge --> Files
+    Backrest -->|Encrypted Restic snapshots over SFTP| VPS
     NPM --> Web["Homer, Boot Selector and PufferPanel"]
     NPM --> Media["Jellyfin, Seerr and the media tools"]
     NPM --> Books["BookOrbit"] --> DB["PostgreSQL / pgvector"]
@@ -23,18 +24,18 @@ flowchart LR
 
 | Stack | Services |
 | --- | --- |
-| `admin` | Nginx Proxy Manager, AdGuard Home, wg-easy, Dockge and Matterbridge |
+| `admin` | Nginx Proxy Manager, AdGuard Home, wg-easy, Dockge, Matterbridge and Backrest |
 | `freeflix` | Jellyfin, Seerr, Radarr, Sonarr, Prowlarr and qBittorrent through Gluetun |
 | `bookorbit` | BookOrbit and PostgreSQL with pgvector on a private Docker network |
 | `services` | Homer, PufferPanel, Boot Selector and its Wake-on-LAN relay |
 
 ```text
 /opt/homelab/
-├── admin/           # Compose, env example, Matterbridge build source
+├── admin/           # Compose, env example, Matterbridge and Backrest build source
 ├── freeflix/        # Compose, env example, mounted media at data/
 ├── bookorbit/       # Compose and env example
 ├── services/        # Compose, env example, Boot Selector build source
-├── docs/            # Checkpoint 2 recovery notes
+├── docs/            # Recovery and migration notes
 ├── AGENTS.md
 └── LICENSE
 ```
@@ -44,8 +45,8 @@ flowchart LR
 1. Use a Linux host with Docker Engine and Compose, systemd, and mergerfs. The current host runs Debian. Compose needs support for `interface_name` and `bind.create_host_path`; Dockge uses the same Compose plugin as the host.
 2. Place the checkout at `/opt/homelab`. Restore each stack’s `.env` from backup, or copy its `.env.example` on a fresh setup and fill in the values locally. Protect the real files with mode `0600`.
 3. Restore the persistent paths below and the external Docker networks `nginx_network`, `freeflix_network` and `wireguard_network`. Restore or create the external volumes named in the Freeflix and Services `.env` files. Keep the existing paths, names and ownership when recovering this host.
-4. Load or pull the pinned images before starting. Build the two local images from `admin/matterbridge` and `services/boot-selector` using their Compose definitions. Jellyfin uses `/dev/dri` for hardware acceleration on this host.
-5. Check the four Compose files. Start Admin, BookOrbit and Services when their mounts are ready. Start Freeflix once the pool is mounted.
+4. Load or pull the pinned images before starting. Build the local images from `admin/matterbridge`, `admin/backrest` and `services/boot-selector` using their Compose definitions. Jellyfin uses `/dev/dri` for hardware acceleration on this host.
+5. Check the four Compose files. Start BookOrbit first so its private network is available to Backrest. Start Admin and Services when their mounts are ready. Start Freeflix once the pool is mounted.
 
 ```sh
 cd /opt/homelab
@@ -62,7 +63,7 @@ For Dockge, run `ssh -N -L 5001:127.0.0.1:5001 home` from your workstation and o
 
 | Stack | Host paths |
 | --- | --- |
-| `admin` | `/opt/admin/data/{npm,wg-easy,dockge}`, `/opt/admin/adguardhome/{conf,work}`, `/opt/admin/matterbridge/data` |
+| `admin` | `/opt/admin/data/{npm,wg-easy,dockge,backrest}`, `/opt/admin/adguardhome/{conf,work}`, `/opt/admin/matterbridge/data` |
 | `freeflix` | `/opt/freeflix/config`, the external Jellyfin cache volume, and `/opt/homelab/freeflix/data` |
 | `bookorbit` | `/home/home/bookorbit/{books,data/app,data/postgres}` |
 | `services` | `/opt/services/assets`, `/opt/services/boot-selector/{state,secrets,wol-socket}`, `/opt/services/config/pufferpanel`, `/var/lib/pufferpanel` and the external PufferPanel log volume |
@@ -86,14 +87,18 @@ findmnt --mountpoint /opt/homelab/freeflix/data --types fuse.mergerfs
 docker compose --project-directory /opt/homelab/freeflix ps -a
 ```
 
-See [the checkpoint 2 recovery notes](docs/rollback-checkpoint-2.md) for the existing safety backup.
+## Backups
+
+Backrest sends one encrypted, deduplicated Restic snapshot to the VPS each day at 03:20. The plan keeps 7 daily, 4 weekly and 6 monthly snapshots. It checks part of the repository weekly and prunes monthly. The media pool is excluded and masked inside the container.
+
+Run `ssh -N -L 9898:127.0.0.1:9898 home` and open `http://localhost:9898`. See [Restore the homelab](docs/restore.md) for the full recovery steps and [checkpoint 2 recovery](docs/rollback-checkpoint-2.md) for the earlier safety copy.
 
 ## Roadmap
 
 - [x] Inventory the existing host and services.
 - [x] Clean up Docker, move Compose to `/opt/homelab`, move the mergerfs mount and replace Portainer with Dockge.
 - [x] Synchronize the configuration and documentation with GitHub.
-- [ ] Set up Backrest / Restic and test a restore.
+- [x] Set up Backrest / Restic and test a restore.
 - [ ] Finish DNS, HTTPS, firewall rules and public/private access.
 - [ ] Centralize SSH access through the homelab and WireGuard.
 - [ ] Set up Beszel and Uptime Kuma, then retire Performance Co-Pilot.

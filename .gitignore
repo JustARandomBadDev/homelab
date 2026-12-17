@@ -14,6 +14,12 @@
 !/admin/matterbridge/.dockerignore
 !/admin/matterbridge/Dockerfile
 !/admin/matterbridge/patch-webhooks.mjs
+!/admin/backrest/
+/admin/backrest/*
+!/admin/backrest/.dockerignore
+!/admin/backrest/Dockerfile
+!/admin/backrest/backup-databases.py
+!/admin/backrest/config.example.json
 
 !/freeflix/
 /freeflix/*
@@ -40,3 +46,4 @@
 !/docs/
 /docs/*
 !/docs/rollback-checkpoint-2.md
+!/docs/restore.md

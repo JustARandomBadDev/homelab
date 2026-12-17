@@ -4,6 +4,11 @@ x-logging: &local-logs
   options:
     max-size: 10m
     max-file: '3'
+x-backrest-source: &backup-source
+  type: bind
+  read_only: true
+  bind:
+    create_host_path: false
 services:
   matterbridge:
     build: ./matterbridge
@@ -149,8 +154,73 @@ services:
       bind:
         create_host_path: false
     logging: *local-logs
+  backrest:
+    build: ./backrest
+    image: admin-backrest:1.15.1
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:${BACKREST_UI_PORT:-9898}:9898
+    networks:
+    - default
+    - bookorbit_backup
+    env_file:
+    - ../bookorbit/.env
+    environment:
+      BACKREST_CONFIG: /state/config/config.json
+      BACKREST_DATA: /state/data
+      BACKREST_RESTIC_COMMAND: /bin/restic
+      XDG_CACHE_HOME: /state/cache
+      TZ: Europe/Paris
+    volumes:
+    - type: bind
+      source: /opt/admin/data/backrest
+      target: /state
+      bind:
+        create_host_path: false
+    - <<: *backup-source
+      source: /opt/admin/data/backrest/ssh
+      target: /root/.ssh
+    - <<: *backup-source
+      source: /etc
+      target: /source/etc
+    - <<: *backup-source
+      source: /opt/homelab
+      target: /source/opt/homelab
+    - <<: *backup-source
+      source: /opt/admin
+      target: /source/opt/admin
+    - <<: *backup-source
+      source: /opt/freeflix/config
+      target: /source/opt/freeflix/config
+    - <<: *backup-source
+      source: /opt/services
+      target: /source/opt/services
+    - <<: *backup-source
+      source: /home/home/bookorbit/books
+      target: /source/home/home/bookorbit/books
+    - <<: *backup-source
+      source: /home/home/bookorbit/data/app
+      target: /source/home/home/bookorbit/data/app
+    - <<: *backup-source
+      source: /home/home/.ssh
+      target: /source/home/home/.ssh
+    - <<: *backup-source
+      source: /home/home/.local/share/homelab-recovery
+      target: /source/home/home/.local/share/homelab-recovery
+    - <<: *backup-source
+      source: /var/lib/pufferpanel
+      target: /source/var/lib/pufferpanel
+    - type: tmpfs
+      target: /source/opt/homelab/freeflix/data
+      tmpfs:
+        size: 1048576
+    logging: *local-logs
 networks:
   nginx_network:
     external: true
   wireguard_network:
+    external: true
+  bookorbit_backup:
+    name: bookorbit_private
     external: true
