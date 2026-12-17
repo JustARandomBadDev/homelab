@@ -1,0 +1,216 @@
+name: freeflix
+x-logging: &local-logs
+  driver: local
+  options:
+    max-size: 10m
+    max-file: '3'
+x-media: &media
+  type: bind
+  source: /opt/homelab/freeflix/data
+  target: /media
+  bind:
+    create_host_path: false
+x-media-check: &media-check
+  type: bind
+  source: /opt/homelab/freeflix/data/movies
+  target: /run/homelab-media-check
+  read_only: true
+  bind:
+    create_host_path: false
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    container_name: jellyfin
+    volumes:
+    - type: bind
+      source: /opt/freeflix/config/jellyfin
+      target: /config
+      bind:
+        create_host_path: false
+    - *media
+    - *media-check
+    - jellyfin_cache:/cache
+    expose:
+    - '8096'
+    restart: unless-stopped
+    networks:
+    - nginx_network
+    - freeflix_network
+    dns:
+    - 1.1.1.1
+    - 1.0.0.1
+    devices:
+    - /dev/dri:/dev/dri
+    group_add:
+    - '992'
+    pull_policy: never
+    logging: *local-logs
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest@sha256:51a9ac2a9eb47afc833541e5fd6c11b86eb9f810694c22fa2429e3078e9194b2
+    container_name: radarr
+    environment:
+    - PUID=1000
+    - PGID=1000
+    volumes:
+    - type: bind
+      source: /opt/freeflix/config/radarr
+      target: /config
+      bind:
+        create_host_path: false
+    - *media
+    - *media-check
+    expose:
+    - '7878'
+    restart: unless-stopped
+    networks:
+    - nginx_network
+    - freeflix_network
+    dns:
+    - 1.1.1.1
+    - 1.0.0.1
+    pull_policy: never
+    logging: *local-logs
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest@sha256:673dc4609a5672bc8e46069c86ffcea283a86b48d34a6c93d8da8c24a1b87571
+    container_name: sonarr
+    environment:
+    - PUID=1000
+    - PGID=1000
+    volumes:
+    - type: bind
+      source: /opt/freeflix/config/sonarr
+      target: /config
+      bind:
+        create_host_path: false
+    - *media
+    - *media-check
+    expose:
+    - '8989'
+    restart: unless-stopped
+    networks:
+    - nginx_network
+    - freeflix_network
+    dns:
+    - 1.1.1.1
+    - 1.0.0.1
+    pull_policy: never
+    logging: *local-logs
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
+    init: true
+    container_name: seerr
+    environment:
+    - LOG_LEVEL=debug
+    - TZ=Europe/Paris
+    expose:
+    - '5055'
+    volumes:
+    - type: bind
+      source: /opt/freeflix/config/seerr
+      target: /app/config
+      bind:
+        create_host_path: false
+    - *media-check
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    restart: unless-stopped
+    networks:
+    - nginx_network
+    - freeflix_network
+    dns:
+    - 1.1.1.1
+    - 1.0.0.1
+    pull_policy: never
+    logging: *local-logs
+  qbittorrent:
+    image: ghcr.io/linuxserver/qbittorrent:latest@sha256:3d4c4545d51a690a0df15a2ff99038823a88a9822df8e794526447b9afbd7384
+    container_name: qbittorrent
+    environment:
+    - PUID=1000
+    - PGID=1000
+    - WEBUI_PORT=8080
+    volumes:
+    - type: bind
+      source: /opt/freeflix/config/qbittorrent
+      target: /config
+      bind:
+        create_host_path: false
+    - *media
+    - *media-check
+    network_mode: service:gluetun
+    depends_on:
+    - gluetun
+    restart: unless-stopped
+    pull_policy: never
+    logging: *local-logs
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest@sha256:6660787a99b2e58203539583663c973b48979fc00ff2cb78dc0ea17429e1f6ef
+    container_name: prowlarr
+    environment:
+    - PUID=1000
+    - PGID=1000
+    volumes:
+    - type: bind
+      source: /opt/freeflix/config/prowlarr
+      target: /config
+      bind:
+        create_host_path: false
+    - *media-check
+    expose:
+    - '9696'
+    restart: unless-stopped
+    networks:
+    - nginx_network
+    - freeflix_network
+    dns:
+    - 1.1.1.1
+    - 1.0.0.1
+    pull_policy: never
+    logging: *local-logs
+  gluetun:
+    image: qmcgaw/gluetun:latest@sha256:cbafe0945d0fe5a3c55ca64d43a85c5db270458f4c645ee65797b527f6f57a64
+    container_name: gluetun
+    cap_add:
+    - NET_ADMIN
+    volumes:
+    - type: bind
+      source: /opt/freeflix/config/gluetun
+      target: /config
+      bind:
+        create_host_path: false
+    - *media
+    - *media-check
+    environment:
+    - VPN_SERVICE_PROVIDER=custom
+    - OPENVPN_CUSTOM_CONFIG=/config/torrent_media.ovpn
+    - TZ=Europe/Paris
+    - FIREWALL=on
+    - FIREWALL_VPN_INPUT_PORTS=55000
+    - DNS_UPSTREAM_RESOLVERS=cloudflare
+    ports:
+    - 55000:55000/tcp
+    - 55000:55000/udp
+    expose:
+    - '8080'
+    restart: unless-stopped
+    networks:
+    - nginx_network
+    - freeflix_network
+    dns:
+    - 1.1.1.1
+    - 1.0.0.1
+    pull_policy: never
+    logging: *local-logs
+networks:
+  nginx_network:
+    external: true
+  freeflix_network:
+    external: true
+volumes:
+  jellyfin_cache:
+    external: true
+    name: ${JELLYFIN_CACHE_VOLUME:?JELLYFIN_CACHE_VOLUME requis}

@@ -1,0 +1,123 @@
+name: services
+x-logging: &local-logs
+  driver: local
+  options:
+    max-size: 10m
+    max-file: '3'
+services:
+  homer:
+    image: b4bz/homer:latest@sha256:ce91f7506b0bf04d18e76bc193281e450c0b6e9b9bc5dae5639468e06dd7eaae
+    container_name: homer
+    volumes:
+    - type: bind
+      source: /opt/services/assets
+      target: /www/assets
+      bind:
+        create_host_path: false
+    expose:
+    - '8080'
+    user: 1000:1000
+    environment:
+    - INIT_ASSETS=1
+    restart: unless-stopped
+    networks:
+    - nginx_network
+    pull_policy: never
+    logging: *local-logs
+  pufferpanel:
+    image: pufferpanel/pufferpanel:latest@sha256:3af92ddbc8281581d121bb74042c4182421e3440725403da2cfb158fd24c0b53
+    container_name: pufferpanel
+    expose:
+    - '8080'
+    - '5657'
+    volumes:
+    - type: bind
+      source: /opt/services/config/pufferpanel/pufferpanel-config
+      target: /etc/pufferpanel
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /var/lib/pufferpanel
+      target: /var/lib/pufferpanel
+      bind:
+        create_host_path: false
+        selinux: z
+    - type: bind
+      source: /var/run/docker.sock
+      target: /var/run/docker.sock
+      bind:
+        create_host_path: false
+    - pufferpanel_logs:/var/log/pufferpanel
+    restart: on-failure
+    networks:
+    - nginx_network
+    pull_policy: never
+    logging: *local-logs
+  boot-selector:
+    build: ./boot-selector
+    init: true
+    image: services-boot-selector:latest
+    depends_on:
+    - boot-selector-wol
+    environment:
+      WOL_SOCKET: /run/wol/wol.sock
+      WOL_MAC: ${WOL_MAC:?WOL_MAC requis}
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    volumes:
+    - type: bind
+      source: /opt/services/boot-selector/wol-socket
+      target: /run/wol
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: /opt/services/boot-selector/state
+      target: /state
+      bind:
+        create_host_path: false
+    secrets:
+    - source: boot_selector_write_token
+      target: write_token
+    networks:
+    - nginx_network
+    logging: *local-logs
+    pull_policy: never
+  boot-selector-wol:
+    image: services-boot-selector:latest
+    command:
+    - --wol-relay
+    network_mode: host
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    environment:
+      WOL_SOCKET: /run/wol/wol.sock
+      WOL_MAC: ${WOL_MAC:?WOL_MAC requis}
+      WOL_BROADCAST: ${WOL_BROADCAST:?WOL_BROADCAST requis}
+    volumes:
+    - type: bind
+      source: /opt/services/boot-selector/wol-socket
+      target: /run/wol
+      bind:
+        create_host_path: false
+    logging: *local-logs
+    pull_policy: never
+networks:
+  nginx_network:
+    external: true
+secrets:
+  boot_selector_write_token:
+    file: /opt/services/boot-selector/secrets/write_token
+volumes:
+  pufferpanel_logs:
+    external: true
+    name: ${PUFFERPANEL_LOG_VOLUME:?PUFFERPANEL_LOG_VOLUME requis}
